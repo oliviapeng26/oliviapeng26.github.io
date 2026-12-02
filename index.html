@@ -137,7 +137,7 @@ footer{border-top:1px solid var(--rule);margin-top:0;padding-top:14px;font-size:
 <div class="page" data-page="home">
   <div class="top">
     <h1>Olivia Peng</h1>
-    <p class="links"><a href="mailto:open0051@uni.sydney.edu.au">open0051@uni.sydney.edu.au</a><span class="sep">|</span><a href="https://github.com/oliviapeng26" target="_blank" rel="noopener">GitHub</a><span class="sep">|</span><a href="https://www.linkedin.com/in/oliviapeng26" target="_blank" rel="noopener">LinkedIn</a><span class="sep">|</span><a href="Olivia_Peng_CV.pdf" target="_blank" rel="noopener">CV</a></p>
+    <p class="links"><a href="mailto:open0051@uni.sydney.edu.au" id="email" title="Click to copy">open0051@uni.sydney.edu.au</a><span class="sep">|</span><a href="https://github.com/oliviapeng26" target="_blank" rel="noopener">GitHub</a><span class="sep">|</span><a href="https://www.linkedin.com/in/oliviapeng26" target="_blank" rel="noopener">LinkedIn</a><span class="sep">|</span><a href="Olivia_Peng_CV.pdf" target="_blank" rel="noopener">CV</a></p>
   </div>
 
   <section>
@@ -380,6 +380,16 @@ url={https://openreview.net/forum?id=JrcvSDh0zL}
   addEventListener('resize', queue);
   fx();
 
+
+  // email: clicking copies the address (mail links do nothing without a desktop mail app)
+  const em = document.getElementById('email');
+  const addr = 'open0051@uni.sydney.edu.au';
+  em.addEventListener('click', e => {
+    e.preventDefault();
+    const done = () => { em.textContent = 'email copied'; setTimeout(() => em.textContent = addr, 1600); };
+    const select = () => { const r = document.createRange(); r.selectNodeContents(em); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); };
+    try { navigator.clipboard.writeText(addr).then(done, select); } catch (_) { select(); }
+  });
 
   const bt = document.getElementById('bib-toggle'), bib = document.getElementById('bib');
   bt.addEventListener('click', () => { bib.hidden = !bib.hidden; bt.setAttribute('aria-expanded', String(!bib.hidden)); });
