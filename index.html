@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Olivia Peng, University of Sydney. Research on privacy in machine learning and synthetic data.">
+<title>Olivia Peng</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400&display=swap" rel="stylesheet">
+<style>
+/* LAYOUT: one quiet reading column under a frosted floating bar; each nav item is its own page, swapped with a fade */
+:root{
+  --bg:#f2f1ee;--ink:#141414;--mute:#6d6c69;
+  --rule:rgba(0,0,0,.14);
+  --glass:rgba(255,255,255,.22);--edge:rgba(255,255,255,.6);
+  --accent:#e64626;
+  --code:rgba(0,0,0,.04);
+  --sans:"Helvetica Neue","Geist",Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#111;--ink:#ebe9e5;--mute:#8f8d89;--rule:rgba(255,255,255,.16);
+  --glass:rgba(255,255,255,.03);--edge:rgba(255,255,255,.14);--code:rgba(255,255,255,.05);color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#111;--ink:#ebe9e5;--mute:#8f8d89;--rule:rgba(255,255,255,.16);
+  --glass:rgba(255,255,255,.03);--edge:rgba(255,255,255,.14);--code:rgba(255,255,255,.05);color-scheme:dark}
+
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);overflow-x:clip;
+  font:300 16px/1.6 var(--sans);letter-spacing:-.01em;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:3px;text-decoration-thickness:1px;transition:color .2s,text-decoration-color .2s}
+a:hover{color:var(--accent);text-decoration-color:var(--accent)}
+a:focus-visible,button:focus-visible{outline:1px solid currentColor;outline-offset:3px}
+h1,h2,h3{font-weight:300;margin:0;letter-spacing:-.03em;text-wrap:balance}
+p{margin:0 0 1em}
+ul{margin:0;padding:0;list-style:none}
+button.lk{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:3px;text-decoration-thickness:1px;letter-spacing:inherit;transition:color .2s,text-decoration-color .2s}
+button.lk:hover{color:var(--accent);text-decoration-color:var(--accent)}
+
+header{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);
+  width:min(760px,calc(100% - 24px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px)));z-index:10;
+  display:flex;justify-content:space-between;align-items:center;gap:2ch;padding:9px 16px;
+  background:var(--glass);border:1px solid var(--edge);border-radius:6px;
+  box-shadow:0 0 0 .5px rgba(0,0,0,.06),inset 0 1px 0 rgba(255,255,255,.35);
+  -webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);font-size:14px}
+header nav{display:flex;gap:2ch;flex-wrap:wrap}
+header a{text-decoration:none;padding:6px 0}
+header nav a:hover{text-decoration:underline}
+header nav a[aria-current="page"]{text-decoration:underline;text-decoration-color:var(--accent)}
+header .right{display:flex;align-items:center;gap:2ch}
+#theme{font:inherit;font-size:14px;color:var(--mute);background:none;border:0;border-left:1px solid var(--rule);padding:6px 0 6px 2ch;cursor:pointer;letter-spacing:inherit;transition:color .2s}
+#theme:hover{color:var(--accent)}
+
+.wrap{max-width:760px;margin:0 auto;padding-block:104px 40px;
+  padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
+
+/* pages */
+.page{transition:opacity .32s ease}
+.page.out{opacity:0}
+.page.in{animation:fadein .42s ease both}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.page{transition:none}.page.in{animation:none}}
+
+.fx{will-change:opacity,transform}
+
+.top{padding-bottom:20px;border-bottom:1px solid var(--rule)}
+.top h1{font-size:clamp(36px,5vw,52px);line-height:1.05;letter-spacing:-.045em}
+.top p{color:var(--mute);margin:6px 0 0}
+.top .links{font-size:15px;margin-top:10px;display:flex;flex-wrap:wrap;align-items:baseline;row-gap:2px}
+.top .links a{white-space:nowrap}
+.top .links .sep{margin:0 1.2ch;color:var(--rule)}
+
+section{padding:28px 0;border-bottom:1px solid var(--rule)}
+section>:last-child,.prose>:last-child{margin-bottom:0}
+section:last-child{border:0}
+h2{font-size:22px;line-height:1.2;margin-bottom:14px}
+h3{font-size:17px;line-height:1.35;letter-spacing:-.015em;font-weight:400}
+.small,.meta{font-size:14px;color:var(--mute)}
+.prose{max-width:none}
+
+.list li{padding:3px 0}
+.list li::before{content:"";display:inline-block;width:.7em;height:1px;background:var(--mute);vertical-align:middle;margin-right:1ch}
+
+/* dated rows */
+.rows>li{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:0 2ch;padding:12px 0;border-top:1px solid var(--rule)}
+.rows>li:first-child{border-top:0;padding-top:2px}
+.rows>li:last-child{padding-bottom:0}
+.rows .d{color:var(--mute);font-size:14px;padding-top:2px;font-variant-numeric:tabular-nums}
+.rows .meta{margin-top:1px}
+.rows .pts{margin-top:6px;font-size:15px}
+.rows .pts li{padding:2px 0 2px 1.7ch;text-indent:-1.7ch}
+.rows .pts li::before{content:"";display:inline-block;width:.7em;height:1px;background:var(--mute);vertical-align:middle;margin-right:1ch}
+.rows .l{margin-top:4px;font-size:14px;display:flex;gap:1.4ch;flex-wrap:wrap}
+
+/* contact */
+.contact li{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:2ch;padding:4px 0;align-items:baseline}
+.contact .k{color:var(--mute);font-size:14px}
+.contact .v{overflow-wrap:anywhere}
+.copy{margin-left:1.2ch;font-size:13px;color:var(--mute)}
+
+/* bibtex */
+pre.bib{margin:10px 0 0;padding:12px 14px;background:var(--code);border:1px solid var(--rule);border-radius:4px;
+  font:12.5px/1.55 var(--mono);letter-spacing:0;overflow-x:auto;white-space:pre}
+
+footer{border-top:1px solid var(--rule);margin-top:0;padding-top:14px;font-size:13px;color:var(--mute);display:flex;justify-content:space-between;flex-wrap:wrap;gap:1ch}
+
+@media(max-width:560px){
+  .wrap{padding-top:92px}
+  header .who{display:none}
+  header{font-size:13px;padding:9px 12px}
+  header nav{gap:1.3ch;flex-wrap:nowrap}
+  header .right{gap:1.3ch;width:100%;justify-content:space-between}
+  #theme{font-size:13px;padding-left:1.3ch}
+  .rows>li{grid-template-columns:minmax(0,1fr)}
+  .rows .d{padding-top:0}
+}
+</style>
+</head>
+<body>
+<header>
+  <a href="#" class="who" data-go="home">Olivia Peng</a>
+  <div class="right">
+  <nav aria-label="Pages">
+    <a href="#" data-go="home">Home</a>
+    <a href="#publications" data-go="publications">Publications</a>
+    <a href="#experience" data-go="experience">Experience</a>
+    <a href="#projects" data-go="projects">Projects</a>
+  </nav>
+  <button id="theme" type="button" aria-label="Switch colour theme">Dark</button>
+  </div>
+</header>
+
+<div class="wrap">
+
+<!-- HOME -->
+<div class="page" data-page="home">
+  <div class="top">
+    <h1>Olivia Peng</h1>
+    <p class="links"><a href="mailto:open0051@uni.sydney.edu.au">open0051@uni.sydney.edu.au</a><span class="sep">|</span><a href="https://github.com/oliviapeng26" target="_blank" rel="noopener">GitHub</a><span class="sep">|</span><a href="https://www.linkedin.com/in/oliviapeng26" target="_blank" rel="noopener">LinkedIn</a><span class="sep">|</span><a href="Olivia_Peng_CV.pdf" target="_blank" rel="noopener">CV</a></p>
+  </div>
+
+  <section>
+    <div class="prose">
+      <p>I have completed a Bachelor of Science (Advanced) at the University of Sydney, majoring in Computer Science and Data Science. I will begin a Computer Science Honours in 2027, supervised by <a href="https://www.sydney.edu.au/engineering/about/our-people/academic-staff/kanchana-thilakarathna.html" target="_blank" rel="noopener">Dr Kanchana Thilakarathna</a> and <a href="https://t3humphries.github.io/" target="_blank" rel="noopener">Dr Thomas Humphries</a>.</p>
+      <p>My research empirically evaluates synthetic data generators, testing how well their formal privacy guarantees hold up against adversarial attacks and how they trade privacy against utility. I am currently exploring reliable and realistic privacy metrics, using agents to supervise evaluations, and differentially private LLM-based generators.</p>
+      <p>Previously as a Macquarie Group intern, I built an agentic pipeline on AWS for post-trade database alert triage.</p>
+    </div>
+  </section>
+
+</div>
+
+<!-- PUBLICATIONS -->
+<div class="page" data-page="publications" hidden>
+  <div class="top">
+    <h1>Publications</h1>
+  </div>
+
+  <section>
+    <ul class="rows">
+      <li><span class="d">2026</span><div>
+        <h3>Differential Privacy vs. Empirical Privacy: Benchmarking Tabular Synthetic Data Generators</h3>
+        <div class="meta"><u style="text-decoration-color:var(--rule)">Olivia Peng</u>, Clément L. Canonne, Kanchana Thilakarathna<br>NeurIPS 2026 Workshop on Beyond Private Training: The New Landscape of AI Privacy (InfPriv)</div>
+        <div class="l">
+          <a href="https://openreview.net/forum?id=JrcvSDh0zL" target="_blank" rel="noopener">OpenReview</a>
+          <a href="https://neurips.cc/virtual/2026/loc/sydney/160175" target="_blank" rel="noopener">poster</a>
+          <a href="https://github.com/oliviapeng26/priv-sdg" target="_blank" rel="noopener">code</a>
+          <button class="lk" type="button" id="bib-toggle" aria-expanded="false" aria-controls="bib">bibtex</button>
+        </div>
+        <pre class="bib" id="bib" hidden>@inproceedings{
+peng2026differential,
+title={Differential Privacy vs. Empirical Privacy: Benchmarking Tabular Synthetic Data Generators},
+author={Olivia Peng and Clement Louis Canonne and Kanchana Thilakarathna},
+booktitle={Beyond Private Training: The New Landscape of AI Privacy},
+year={2026},
+url={https://openreview.net/forum?id=JrcvSDh0zL}
+}</pre>
+      </div></li>
+    </ul>
+  </section>
+</div>
+
+<!-- EXPERIENCE -->
+<div class="page" data-page="experience" hidden>
+  <div class="top">
+    <h1>Experience</h1>
+  </div>
+
+  <section>
+    <h2>Research</h2>
+    <ul class="rows">
+      <li><span class="d">06/2026 – now</span><div>
+        <h3>Undergraduate Researcher</h3>
+        <div class="meta">The University of Sydney, supervised by <a href="https://ccanonne.github.io/" target="_blank" rel="noopener">Dr Clément Canonne</a> and <a href="https://www.sydney.edu.au/engineering/about/our-people/academic-staff/kanchana-thilakarathna.html" target="_blank" rel="noopener">Dr Kanchana Thilakarathna</a></div>
+      </div></li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Industry</h2>
+    <ul class="rows">
+      <li><span class="d">12/2025 – 02/2026</span><div>
+        <h3>Data and AI Engineering Intern</h3>
+        <div class="meta">Macquarie Group, Commodities and Global Markets, Sydney</div>
+      </div></li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Teaching</h2>
+    <ul class="rows">
+      <li><span class="d">07/2025 – now</span><div>
+        <h3>MATH1062 Statistics PASS Facilitator</h3>
+        <div class="meta">Learning Hub (Mathematics), The University of Sydney</div>
+      </div></li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Leadership</h2>
+    <ul class="rows">
+      <li><span class="d">11/2025 – 10/2026</span><div>
+        <h3>Technology Director</h3>
+        <div class="meta">Sydney University Data Science Society (SUDATA)</div>
+      </div></li>
+      <li><span class="d">04/2025 – 11/2025</span><div>
+        <h3>Sponsorships Director</h3>
+        <div class="meta">Sydney University Data Science Society (SUDATA)</div>
+      </div></li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Awards and scholarships</h2>
+    <ul class="rows">
+      <li><span class="d">2026</span><div>Tom Yim Prize (awarded to the top 2 Engineering VRI students)</div></li>
+      <li><span class="d">2026</span><div>Engineering Accelerator Scholarship</div></li>
+      <li><span class="d">2026</span><div>Engineering Vacation Research Internship (VRI) Scholarship</div></li>
+      <li><span class="d">2026</span><div>Dean's List</div></li>
+      <li><span class="d">2024</span><div>Bioinformatics Hackathon – 1st place</div></li>
+      <li><span class="d">2024</span><div>Winter Data Analysis Challenge – 3rd place</div></li>
+    </ul>
+  </section>
+</div>
+
+<!-- PROJECTS -->
+<div class="page" data-page="projects" hidden>
+  <div class="top">
+    <h1>Projects</h1>
+  </div>
+
+  <section>
+    <h2>2026</h2>
+    <ul class="rows">
+      <li><span class="d">Research</span><div>
+        <h3>priv-sdg</h3>
+        <div class="meta">Code for the NeurIPS 2026 InfPriv paper <i>Differential Privacy vs. Empirical Privacy: Benchmarking Tabular Synthetic Data Generators</i></div>
+        <div class="l"><a href="https://github.com/oliviapeng26/priv-sdg" target="_blank" rel="noopener">repo</a><button class="lk" data-go="publications">paper</button></div>
+      </div></li>
+      <li><span class="d">Capstone</span><div>
+        <h3>Dysarthria Communication Assistant</h3>
+        <div class="meta">Built the LLM layer of a local ASR → LLM → TTS → video generation pipeline, grounded in clinical guidelines via structured prompting and RAG, and benchmarked 3 open LLMs (llama.cpp), choosing Gemma-4-E2B for best latency–quality trade-off</div>
+        <div class="l"><a href="https://github.com/stevenliem7/COMP3888_TU15_01_P38" target="_blank" rel="noopener">repo</a></div>
+      </div></li>
+      <li><span class="d">Capstone</span><div>
+        <h3>SigmaSignals</h3>
+        <div class="meta">Clustered 10 equities/ETFs into 3 groups using volatility time-series features, compared realised volatility forecasting models (including HAR-RV, GARCH-X, XGBoost, MLP) within each cluster via rolling-window CV, and built a simulator applying each cluster’s best forecasts to an Avellaneda–Stoikov quoting strategy</div>
+        <div class="l"><a href="https://oliviapeng-sigma-signals.share.connect.posit.cloud/" target="_blank" rel="noopener">Shiny app</a><a href="https://github.sydney.edu.au/Mike/DATA3888_Finance_28" target="_blank" rel="noopener">repo</a></div>
+      </div></li>
+      <li><span class="d">Website</span><div>
+        <h3>SUDATA website</h3>
+        <div class="meta">SUDATA's website, rebuilt in Astro, React and Tailwind with a Supabase backend for events and website analytics</div>
+        <div class="l"><a href="https://www.sudata.com.au/" target="_blank" rel="noopener">site</a><a href="https://github.com/kolonel-git/SUDATA-Website" target="_blank" rel="noopener">repo</a></div>
+      </div></li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>2024</h2>
+    <ul class="rows">
+      <li><span class="d">Competition</span><div>
+        <h3>Bioinformatics Hackathon – 1st place</h3>
+        <div class="meta">Identified top 5 genes linked to kidney transplant failure (limma, GSEA)</div>
+        <div class="l"><a href="https://github.com/oliviapeng26/Bioinformatics-Hackathon" target="_blank" rel="noopener">repo</a></div>
+      </div></li>
+      <li><span class="d">Competition</span><div>
+        <h3>Winter Data Analysis Challenge – 3rd place</h3>
+        <div class="meta">Analysed healthcare investment vs. life expectancy (regression, ANOVA, Plotly)</div>
+        <div class="l"><a href="https://github.com/oliviapeng26/Winter-Data-Analysis" target="_blank" rel="noopener">repo</a></div>
+      </div></li>
+      <li><span class="d">Mentorship</span><div>
+        <h3>OptiPaw</h3>
+        <div class="meta">PhD-led SUDATA project predicting shelter animal outcomes from 124k+ records (XGBoost, 84% accuracy) with a kNN pet name recommender based on pet attributes</div>
+        <div class="l"><a href="https://github.com/oliviapeng26/OptiPaw" target="_blank" rel="noopener">repo</a></div>
+      </div></li>
+    </ul>
+  </section>
+</div>
+
+<footer><span>Updated December 2026</span></footer>
+</div>
+
+<script>
+(() => {
+  const pages = [...document.querySelectorAll('.page')];
+  const names = pages.map(p => p.dataset.page);
+  const navLinks = [...document.querySelectorAll('header nav a')];
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let current = null, busy = null;
+
+  const fromHash = () => { const h = location.hash.slice(1); return names.includes(h) ? h : 'home'; };
+
+  function mark(name){
+    navLinks.forEach(a => a.dataset.go === name ? a.setAttribute('aria-current','page') : a.removeAttribute('aria-current'));
+    document.title = name === 'home' ? 'Olivia Peng' : 'Olivia Peng · ' + name[0].toUpperCase() + name.slice(1);
+  }
+
+  function show(name, animate){
+    if (name === current) return;
+    const next = pages[names.indexOf(name)];
+    const prev = current && pages[names.indexOf(current)];
+    current = name; mark(name);
+    clearTimeout(busy);
+    const swap = () => {
+      pages.forEach(p => { p.hidden = p !== next; p.classList.remove('out','in'); });
+      window.scrollTo(0, 0);
+      try { fx(); } catch (_) {}
+      if (animate && !reduce) { void next.offsetWidth; next.classList.add('in'); }
+    };
+    if (prev && animate && !reduce) { prev.classList.add('out'); busy = setTimeout(swap, 300); }
+    else swap();
+  }
+
+  document.addEventListener('click', e => {
+    const t = e.target.closest('[data-go]');
+    if (!t) return;
+    e.preventDefault();
+    const name = t.dataset.go;
+    const h = name === 'home' ? '' : '#' + name;
+    if (location.hash !== h) location.hash = h;
+    show(name, true);
+  });
+  addEventListener('hashchange', () => show(fromHash(), true));
+  show(fromHash(), false);
+
+  const root = document.documentElement, tb = document.getElementById('theme');
+  const isDark = () => root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  try { const saved = localStorage.getItem('theme'); if (saved === 'dark' || saved === 'light') root.dataset.theme = saved; } catch (_) {}
+  const label = () => { tb.textContent = isDark() ? 'Light' : 'Dark'; };
+  label();
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', label);
+  tb.addEventListener('click', () => {
+    const next = isDark() ? 'light' : 'dark';
+    root.dataset.theme = next; label();
+    try { localStorage.setItem('theme', next); } catch (_) {}
+  });
+
+  // scroll fade: items ease in near the bottom edge and fade out as they pass under the bar
+  const fxSel = '.top,.prose p,section>h2,.rows>li';
+  const reduceFx = matchMedia('(prefers-reduced-motion: reduce)');
+  let ticking = false;
+  function fx(){
+    ticking = false;
+    const vh = innerHeight, band = Math.min(160, vh * .2), topEdge = 70;
+    document.querySelectorAll('.page:not([hidden]) :is(' + fxSel + ')').forEach(el => {
+      if (reduceFx.matches) { el.style.opacity = ''; el.style.transform = ''; return; }
+      const r = el.getBoundingClientRect();
+      const mid = r.top + Math.min(r.height, 60) / 2;
+      let o = 1;
+      if (mid > vh - band) o = (vh - mid) / band;
+      else if (r.bottom < topEdge + band * .6) o = (r.bottom - topEdge) / (band * .6);
+      o = Math.max(0, Math.min(1, o));
+      el.classList.add('fx');
+      el.style.opacity = o.toFixed(3);
+      el.style.transform = o < 1 && mid > vh / 2 ? 'translateY(' + ((1 - o) * 12).toFixed(1) + 'px)' : '';
+    });
+  }
+  const queue = () => { if (!ticking) { ticking = true; requestAnimationFrame(fx); } };
+  addEventListener('scroll', queue, { passive: true });
+  addEventListener('resize', queue);
+  fx();
+
+
+  const bt = document.getElementById('bib-toggle'), bib = document.getElementById('bib');
+  bt.addEventListener('click', () => { bib.hidden = !bib.hidden; bt.setAttribute('aria-expanded', String(!bib.hidden)); });
+
+
+})();
+</script>
+</body>
+</html>
